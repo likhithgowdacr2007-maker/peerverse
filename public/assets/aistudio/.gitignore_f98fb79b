@@ -1,0 +1,9 @@
+target/
+config/db.properties
+uploads/*/*
+!uploads/*/.gitkeep
+.idea/
+*.iml
+*.class
+
+data/

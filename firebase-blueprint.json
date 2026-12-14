@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record containing email and role metadata isolated from public profiles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "academicRole": { "type": "string", "enum": ["junior", "senior", "lecturer", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "academicRole", "createdAt", "updatedAt"]
+    },
+    "MemberProfile": {
+      "title": "MemberProfile",
+      "description": "Public peer learning profile without PII, featuring skills, academic role, and real-world professional links.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "academicRole": { "type": "string", "enum": ["junior", "senior", "lecturer"] },
+        "branch": { "type": "string", "maxLength": 80 },
+        "yearLabel": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "skillsTeach": { "type": "array" },
+        "skillsLearn": { "type": "array" },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "portfolioUrl": { "type": "string", "maxLength": 300 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "isPublic": { "type": "boolean" },
+        "isVerifiedMentor": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "academicRole", "skillsTeach", "skillsLearn", "isPublic", "updatedAt"]
+    },
+    "SkillRequest": {
+      "title": "SkillRequest",
+      "description": "A peer learning or teaching request created by a member.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["junior", "senior", "lecturer"] },
+        "requestType": { "type": "string", "enum": ["LEARN", "TEACH"] },
+        "skill": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "resourceUrl": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "matched", "closed"] },
+        "matchedWithId": { "type": "string", "maxLength": 128 },
+        "matchedWithName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "requestType", "skill", "title", "description", "status", "createdAt", "updatedAt"]
+    },
+    "VideoSession": {
+      "title": "VideoSession",
+      "description": "Live mentorship or group study video session hosted by a member with built-in WebRTC room and external Meet link.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "hostRole": { "type": "string", "enum": ["junior", "senior", "lecturer"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "scheduledDate": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "durationMins": { "type": "number" },
+        "maxSeats": { "type": "number" },
+        "bookedCount": { "type": "number" },
+        "meetingUrl": { "type": "string", "maxLength": 400 },
+        "roomMode": { "type": "string", "enum": ["builtin", "external", "hybrid"] },
+        "description": { "type": "string", "maxLength": 800 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "status": { "type": "string", "enum": ["scheduled", "live", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "hostRole", "title", "topic", "scheduledDate", "startTime", "maxSeats", "bookedCount", "roomMode", "visibility", "status", "createdAt", "updatedAt"]
+    },
+    "SessionBooking": {
+      "title": "SessionBooking",
+      "description": "Seat reservation for a video mentorship session.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slotNumber": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "studentId", "studentName", "slotNumber", "createdAt"]
+    },
+    "DoubtPost": {
+      "title": "DoubtPost",
+      "description": "Community Q&A doubt posted by any member with optional real-world reference URL.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["junior", "senior", "lecturer", "admin"] },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "referenceUrl": { "type": "string", "maxLength": 400 },
+        "referenceSource": { "type": "string", "maxLength": 60 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "replyCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "subject", "title", "body", "visibility", "status", "replyCount", "createdAt", "updatedAt"]
+    },
+    "DoubtReply": {
+      "title": "DoubtReply",
+      "description": "Answer or clarification on a doubt post with optional external documentation or LinkedIn reference link.",
+      "type": "object",
+      "properties": {
+        "doubtId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["junior", "senior", "lecturer", "admin"] },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "referenceUrl": { "type": "string", "maxLength": 400 },
+        "referenceLabel": { "type": "string", "maxLength": 80 },
+        "isAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doubtId", "authorId", "authorName", "authorRole", "body", "isAccepted", "createdAt"]
+    },
+    "CommunityMessage": {
+      "title": "CommunityMessage",
+      "description": "Real-time message in the all-members community conversation channel.",
+      "type": "object",
+      "properties": {
+        "channel": { "type": "string", "enum": ["community"] },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["junior", "senior", "lecturer", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "referenceUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channel", "senderId", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "PeerConnection": {
+      "title": "PeerConnection",
+      "description": "1-on-1 mentorship or skill-exchange connection between two members.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "requesterId": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 80 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "recipientName": { "type": "string", "maxLength": 80 },
+        "topic": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "requesterId", "requesterName", "recipientId", "recipientName", "topic", "status", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Private 1-on-1 real-time message inside an accepted peer connection.",
+      "type": "object",
+      "properties": {
+        "connectionId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["connectionId", "senderId", "senderName", "text", "createdAt"]
+    },
+    "VideoCallSignal": {
+      "title": "VideoCallSignal",
+      "description": "WebRTC signaling document (SDP offer/answer) for a live session video call.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "callerId": { "type": "string", "maxLength": 128 },
+        "callerName": { "type": "string", "maxLength": 80 },
+        "calleeId": { "type": "string", "maxLength": 128 },
+        "calleeName": { "type": "string", "maxLength": 80 },
+        "offerSdp": { "type": "string", "maxLength": 12000 },
+        "offerType": { "type": "string", "maxLength": 20 },
+        "answerSdp": { "type": "string", "maxLength": 12000 },
+        "answerType": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["waiting", "connected", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "callerId", "callerName", "status", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate for peer-to-peer connection establishment.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "candidate": { "type": "string", "maxLength": 2000 },
+        "sdpMid": { "type": "string", "maxLength": 64 },
+        "sdpMLineIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records with email and role; accessible only to owner or admin."
+    },
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/MemberProfile" },
+      "description": "Public member profile directory for skill matching and external LinkedIn/GitHub links."
+    },
+    "/skillRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/SkillRequest" },
+      "description": "Peer skill exchange LEARN/TEACH requests created by members."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/VideoSession" },
+      "description": "Mentorship and study video meetings created by members."
+    },
+    "/sessions/{sessionId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/SessionBooking" },
+      "description": "Seat bookings for a video session."
+    },
+    "/sessions/{sessionId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/VideoCallSignal" },
+      "description": "WebRTC offer/answer signaling for live in-app video meetings."
+    },
+    "/sessions/{sessionId}/calls/{callId}/callerCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "ICE candidates from the call initiator."
+    },
+    "/sessions/{sessionId}/calls/{callId}/calleeCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "ICE candidates from the joining participant."
+    },
+    "/doubts/{doubtId}": {
+      "schema": { "$ref": "#/entities/DoubtPost" },
+      "description": "Community doubts and technical questions shared across all members."
+    },
+    "/doubts/{doubtId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/DoubtReply" },
+      "description": "Answers and external documentation clarifications for a doubt."
+    },
+    "/communityMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunityMessage" },
+      "description": "Real-time group chat messages visible to all signed-in members."
+    },
+    "/connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/PeerConnection" },
+      "description": "1-on-1 mentorship requests and chat rooms between two peers."
+    },
+    "/connections/{connectionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Private 1-on-1 messages inside an accepted connection."
+    }
+  }
+}
