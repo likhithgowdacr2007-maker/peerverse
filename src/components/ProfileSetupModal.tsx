@@ -1,4 +1,4 @@
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { Globe, Linkedin, Github, Save, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { db, handleFirestoreError, OperationType } from '../firebase';
@@ -64,25 +64,31 @@ export function ProfileSetupModal({
 
     setSaving(true);
     try {
-      // Update user account role and name
+      // Update existing user account without overwriting immutable createdAt
       const userRef = doc(db, 'users', uid);
-      await setDoc(
-        userRef,
-        {
+      const userSnap = await getDoc(userRef).catch((err) =>
+        handleFirestoreError(err, OperationType.GET, `users/${uid}`),
+      );
+      if (userSnap.exists()) {
+        await updateDoc(userRef, {
+          displayName: cleanName,
+          academicRole,
+          updatedAt: serverTimestamp(),
+        }).catch((err) => handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`));
+      } else {
+        await setDoc(userRef, {
           uid,
           email,
           displayName: cleanName,
           academicRole,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        },
-        { merge: true },
-      ).catch((err) => handleFirestoreError(err, OperationType.WRITE, `users/${uid}`));
+        }).catch((err) => handleFirestoreError(err, OperationType.CREATE, `users/${uid}`));
+      }
 
-      // Update public member profile
+      // Create or update public member profile
       const profileRef = doc(db, 'profiles', uid);
-      const profilePayload: Record<string, unknown> = {
-        uid,
+      const sharedFields = {
         displayName: cleanName,
         academicRole,
         branch: branch.trim().slice(0, LIMITS.BRANCH_MAX),
@@ -94,19 +100,21 @@ export function ProfileSetupModal({
         githubUrl: sanitizeHttpsUrl(githubUrl),
         portfolioUrl: sanitizeHttpsUrl(portfolioUrl),
         photoURL: defaultPhoto.slice(0, 500),
-        isPublic: true,
         updatedAt: serverTimestamp(),
       };
 
-      if (existingProfile?.isVerifiedMentor !== undefined) {
-        profilePayload.isVerifiedMentor = existingProfile.isVerifiedMentor;
+      if (existingProfile) {
+        await updateDoc(profileRef, sharedFields).catch((err) =>
+          handleFirestoreError(err, OperationType.UPDATE, `profiles/${uid}`),
+        );
       } else {
-        profilePayload.isVerifiedMentor = false;
+        await setDoc(profileRef, {
+          uid,
+          ...sharedFields,
+          isPublic: true,
+          isVerifiedMentor: false,
+        }).catch((err) => handleFirestoreError(err, OperationType.CREATE, `profiles/${uid}`));
       }
-
-      await setDoc(profileRef, profilePayload, { merge: true }).catch((err) =>
-        handleFirestoreError(err, OperationType.WRITE, `profiles/${uid}`),
-      );
 
       onSaved();
       onClose();
